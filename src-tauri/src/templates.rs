@@ -117,6 +117,7 @@ pub fn render_mihomo_config(
     };
 
     LOCAL_VPN_MIHOMO_TEMPLATE
+        .replace("\r\n", "\n")
         .replace("{{ROUTING_MODE}}", mode.as_mihomo_mode())
         .replace("{{API_SECRET}}", api_secret)
         .replace("{{LOCAL_VPN_PROXIES_BLOCK}}", &proxies_block)

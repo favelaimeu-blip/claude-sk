@@ -38,8 +38,15 @@ jobs:
       - name: Typecheck & build frontend
         run: npm run build
 
+      - name: Create placeholder bundle resources for macOS unit tests
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          mkdir -p src-tauri/binaries src-tauri/runtime
+          touch src-tauri/binaries/mihomo src-tauri/runtime/geosite.dat src-tauri/runtime/geoip.dat src-tauri/runtime/country.mmdb
+
       - name: Check & test Rust backend (Safe Mode)
         working-directory: src-tauri
         env:
           CLAUDE_SK_SAFE_MODE: "1"
-        run: cargo test --verbose
+        run: cargo test
