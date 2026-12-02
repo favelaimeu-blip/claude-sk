@@ -1,0 +1,14 @@
+{
+  "bundle": {
+    "targets": ["app"],
+    "resources": [
+      "binaries/mihomo",
+      "runtime/geosite.dat",
+      "runtime/geoip.dat",
+      "runtime/country.mmdb"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "12.0"
+    }
+  }
+}

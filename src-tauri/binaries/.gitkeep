@@ -1,0 +1,3 @@
+# Place the official MetaCubeX mihomo binary here before building or packaging:
+#   macOS:   mihomo       (run ./scripts/fetch-runtime.sh or ./scripts/fetch-runtime.sh --universal)
+#   Windows: mihomo.exe   (run .\scripts\fetch-runtime.ps1)

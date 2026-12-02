@@ -1,0 +1,164 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.3.1)"
+        required: true
+        default: "v0.3.1"
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    name: Build macOS Universal DMG
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve version tag
+        id: meta
+        shell: bash
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Setup Rust universal targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Fetch mihomo universal binary & Geo databases
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./scripts/fetch-runtime.sh --universal
+
+      - name: Build macOS universal .app
+        run: npx tauri build --target universal-apple-darwin --config src-tauri/tauri.macos.conf.json
+
+      - name: Package DMG & SHA-256
+        shell: bash
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          STAGE="release-artifacts/macos-stage"
+          OUT_DMG="release-artifacts/claude-sk-${TAG}-macos-universal.dmg"
+          mkdir -p "$STAGE"
+          cp -R "src-tauri/target/universal-apple-darwin/release/bundle/macos/claude-sk.app" "$STAGE/"
+          ln -s /Applications "$STAGE/Applications"
+          cp packaging/macos/README.txt "$STAGE/"
+          cp packaging/macos/restore-network.command "$STAGE/"
+          chmod +x "$STAGE/restore-network.command"
+          cp LICENSE THIRD_PARTY_LICENSES.md "$STAGE/"
+          hdiutil create -volname "claude-sk ${TAG}" -srcfolder "$STAGE" -ov -format UDZO "$OUT_DMG"
+          shasum -a 256 "$OUT_DMG" | awk '{print $1 "  " $2}' | sed 's|release-artifacts/||' > "${OUT_DMG}.sha256"
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-universal
+          path: |
+            release-artifacts/*.dmg
+            release-artifacts/*.dmg.sha256
+
+  build-windows:
+    name: Build Windows x64 Portable ZIP
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve version tag
+        id: meta
+        shell: pwsh
+        run: |
+          $tag = "${{ github.event.inputs.tag }}"
+          if (-not $tag) { $tag = "${{ github.ref_name }}" }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Fetch mihomo Windows binary & Geo databases
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: .\scripts\fetch-runtime.ps1
+
+      - name: Build Windows binary
+        run: npx tauri build --no-bundle
+
+      - name: Package portable ZIP & SHA-256
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $stage = "release-artifacts\claude-sk-$tag-windows-x64"
+          $outZip = "release-artifacts\claude-sk-$tag-windows-x64.zip"
+          New-Item -ItemType Directory -Force -Path "$stage\binaries", "$stage\runtime" | Out-Null
+          Copy-Item "src-tauri\target\release\claude-sk.exe" "$stage\"
+          Copy-Item "src-tauri\binaries\mihomo.exe" "$stage\binaries\"
+          Copy-Item "src-tauri\runtime\geoip.dat", "src-tauri\runtime\geosite.dat", "src-tauri\runtime\country.mmdb" "$stage\runtime\"
+          Copy-Item "packaging\windows\README.txt", "packaging\windows\restore-network.bat" "$stage\"
+          Copy-Item "LICENSE", "THIRD_PARTY_LICENSES.md" "$stage\"
+          Compress-Archive -Path "$stage\*" -DestinationPath $outZip -Force
+          $hash = (Get-FileHash $outZip -Algorithm SHA256).Hash.ToLower()
+          "$hash  claude-sk-$tag-windows-x64.zip" | Out-File -Encoding ascii "$outZip.sha256"
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          path: |
+            release-artifacts/*.zip
+            release-artifacts/*.zip.sha256
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-macos, build-windows]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist-release
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: dist-release/*

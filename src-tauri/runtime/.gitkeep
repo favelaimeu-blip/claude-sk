@@ -1,0 +1,3 @@
+# Place offline MetaCubeX Geo databases here before building or packaging:
+#   geoip.dat, geosite.dat, country.mmdb
+# Run ./scripts/fetch-runtime.sh (macOS/Linux) or .\scripts\fetch-runtime.ps1 (Windows).

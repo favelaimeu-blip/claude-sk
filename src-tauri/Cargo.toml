@@ -1,0 +1,32 @@
+[package]
+name = "claude-sk"
+version = "0.3.1"
+description = "Dedicated static residential ISP anti-leak desktop shield for Claude & AI workflows"
+authors = ["claude-sk contributors"]
+license = "GPL-3.0-only"
+edition = "2021"
+
+[lib]
+name = "claude_sk_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "native-tls"] }
+rand = "0.8"
+chrono = { version = "0.4", features = ["serde"] }
+dirs = "6"
+url = "2"
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-single-instance = "2"
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.52"

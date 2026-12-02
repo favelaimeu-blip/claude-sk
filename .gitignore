@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+dist/
+dist-ssr/
+
+# Rust / Tauri build artifacts
+src-tauri/target/
+src-tauri/gen/
+
+# Sidecar binaries & offline Geo databases (fetch via scripts/fetch-runtime.*)
+src-tauri/binaries/*
+!src-tauri/binaries/.gitkeep
+src-tauri/runtime/*
+!src-tauri/runtime/.gitkeep
+
+# Local secrets & runtime profiles
+.env
+.env.*
+*.local
+profiles/
+*.key
+*.pem
+
+# Release packaging staging
+release-artifacts/
+*.dmg
+*.zip
+
+# OS
+.DS_Store
+Thumbs.db
