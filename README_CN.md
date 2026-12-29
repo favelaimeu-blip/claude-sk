@@ -2,6 +2,8 @@
 
 [English](./README.md) | [简体中文](./README_CN.md)
 
+**Claude 老是风控你的 IP？** 把 Claude Web + Claude Code 锁到同一个静态住宅 IP，纯本地运行。
+
 基于 **Tauri v2 + Rust + React + `mihomo`** 构建的极简、纯本地桌面分流防泄漏客户端，帮助开发者将 **Claude Web** 与 **Claude Code CLI** 严格锁定到独享静态住宅（ISP）IP——无需自建 VPS，也不消耗静态 IP 流量去跑普通网页、GitHub 或视频。
 
 > **免责声明：** `claude-sk` 是独立的开源本地网络分流工具，不运营、不销售也不内置任何代理或 VPN 服务，用户需自行准备合规的 HTTP / SOCKS5 静态住宅代理。`Claude` 与 `Anthropic` 为 Anthropic, PBC 的商标，本项目与 Anthropic 无任何关联。
@@ -57,7 +59,7 @@
 
 `claude-sk` 兼容**任意**标准 HTTP / SOCKS5 独享静态住宅（ISP）代理（支持直接粘贴 `IP:端口:用户名:密码`、`user:pass@ip:port` 或 `http://` / `socks5://`）。
 
-- **实测兼容推荐**：[**IPRoyal 静态住宅代理（Static Residential）**](https://iproyal.cn/?r=1662697)
+- **实测兼容推荐**：[**IPRoyal 静态住宅代理（Static Residential）**](https://iproyal.sjv.io/gRZAYX)
   - 支持按月单买 1 个美国独享静态住宅 IP（支持 HTTP / SOCKS5 与 IPQS 零欺诈分筛选），复制连接串可直接粘贴进 `claude-sk` 一键识别。
   - 推荐配置：`Static Residential` → `美国 (United States)` → `1 个代理` → 复制 `IP:PORT:USER:PASS` 粘贴即可。
 
