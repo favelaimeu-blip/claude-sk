@@ -2,6 +2,8 @@
 
 [English](./README.md) | [简体中文](./README_CN.md)
 
+**Claude keeps flagging your IP?** Lock Claude Web + Claude Code to one static residential IP, locally.
+
 A lightweight, local-first desktop split-tunneling utility built with **Tauri v2 + Rust + React + `mihomo`** that locks **Claude Web** and **Claude Code CLI** onto a single dedicated static residential (ISP) IP—without routing the rest of your computer through the proxy or requiring a self-hosted VPS.
 
 > **Disclaimer:** `claude-sk` is an independent, open-source local network routing utility. It does **not** operate, sell, or bundle any proxy or VPN service; you bring your own compliant HTTP/SOCKS5 static residential proxy. `Claude` and `Anthropic` are trademarks of Anthropic, PBC; this project is not affiliated with or endorsed by Anthropic.
@@ -60,7 +62,7 @@ Browser / Claude Code CLI
 
 `claude-sk` works with **any** standard HTTP or SOCKS5 dedicated static residential (ISP) proxy provider (`IP:PORT:USER:PASS`, `user:pass@ip:port`, or `http://` / `socks5://`).
 
-- **Tested & Verified Compatible**: [**IPRoyal Static Residential Proxies**](https://iproyal.cn/?r=1662697)
+- **Tested & Verified Compatible**: [**IPRoyal Static Residential Proxies**](https://iproyal.sjv.io/gRZAYX)
   - Supports single-IP monthly US static residential plans (HTTP & SOCKS5) with optional Zero Fraud Score (IPQS) filtering; pastes directly into `claude-sk` in one line.
   - Recommended setup: `Static Residential` → `United States` → `1 Proxy` → paste `IP:PORT:USER:PASS`.
 
